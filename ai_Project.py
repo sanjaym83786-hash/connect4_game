@@ -6,7 +6,6 @@ import copy
 
 # ====================================================================
 # A. CORE GAME LOGIC (Board Manipulation)
-# (Copied directly from your Pygame code)
 # ====================================================================
 
 # --- Game Constants (Board Logic) ---
@@ -74,7 +73,6 @@ def is_terminal_node(board):
 
 # ====================================================================
 # B. AI HEURISTIC & MINIMAX (The Brain)
-# (Copied directly from your Pygame code)
 # ====================================================================
 
 def evaluate_window(window, piece):
@@ -185,6 +183,7 @@ def minimax(board, depth, alpha, beta, is_maximizing_player):
             
             if new_score < value:
                 value = new_score
+                column = col # Bug fix: This line was missing in your original logic
             
             beta = min(beta, value)
             if alpha >= beta:
@@ -193,7 +192,6 @@ def minimax(board, depth, alpha, beta, is_maximizing_player):
 
 # ====================================================================
 # C. TKINTER GUI CLASS
-# (Replaces Pygame Visuals and Main Loop)
 # ====================================================================
 
 class ConnectFourGUI:
@@ -202,7 +200,7 @@ class ConnectFourGUI:
         self.root.title("Connect Four AI (Tkinter)")
         
         # --- Visual Constants ---
-        self.SQUARESIZE = 70 # Was 100
+        self.SQUARESIZE = 70
         self.RADIUS = int(self.SQUARESIZE / 2 - 5)
         self.WIDTH = COLS * self.SQUARESIZE
         self.HEIGHT = (ROWS + 1) * self.SQUARESIZE
@@ -215,7 +213,7 @@ class ConnectFourGUI:
         }
 
         # --- Status Label ---
-        self.status_font = ("monospace", 28) # Was 40
+        self.status_font = ("monospace", 28)
         self.status_text = tk.StringVar()
         self.status_label = tk.Label(
             root, 
@@ -291,7 +289,8 @@ class ConnectFourGUI:
         # Reset all ovals to empty color
         for r in range(ROWS):
             for c in range(COLS):
-                self.canvas.itemconfig(self.board_ovals[r][c], fill=self.COLORS[EMPTY])
+                if self.board_ovals[r][c]: # Check if oval exists
+                    self.canvas.itemconfig(self.board_ovals[r][c], fill=self.COLORS[EMPTY])
         
         if self.turn == PLAYER:
             self.update_status("Your Turn (Yellow)", self.COLORS[PLAYER])
@@ -368,8 +367,6 @@ class ConnectFourGUI:
         if self.game_over:
             return
             
-        # This call will block the GUI, but only for the calculation
-        # The `root.after` calls ensure the GUI updates *before* this.
         score, col = minimax(self.board, AI_SEARCH_DEPTH, -math.inf, math.inf, True)
 
         if col is not None and is_valid_location(self.board, col):
